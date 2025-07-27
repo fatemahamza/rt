@@ -8,6 +8,8 @@ mod sphere;
 mod camera;
 mod material;
 mod cube;
+mod plane;
+mod cylinder;
 
 use std::io;
 use std::rc::Rc;
@@ -21,6 +23,8 @@ use sphere::Sphere;
 use ray::Ray;
 use vec3::{Point3, Vec3};
 use cube::Cube;
+use plane::Plane;
+use cylinder::Cylinder;
 
 fn hit_sphere(center: Point3, radius: f64, r: &Ray) -> f64 {
     let oc = r.origin() - center;
@@ -123,7 +127,50 @@ fn random_scene() -> HittableList {
 fn cube_scene() -> HittableList {
     let mut world = HittableList::new();
 
-    // Ground (same as before)
+    // Ground
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.3, 0.3, 0.3))); // darker ground
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, -100.0, 0.0),
+        100.0,
+        ground_material,
+    )));
+
+    // Main cube 
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.4, 0.2, 0.2))); // dark red
+    world.add(Box::new(Cube::new_centered(
+        Point3::new(0.0, 0.5, 0.0),  // Center position
+        1.0,                         // Size: 1x1x1
+        cube_material,
+    )));
+
+    let small_cube_material = Rc::new(Lambertian::new(Color::new(0.3, 0.7, 0.3)));
+    world.add(Box::new(Cube::new_centered(
+        Point3::new(-2.0, 0.25, 1.0),  // Offset position
+        0.5,                           // 0.5x0.5x0.5 cube
+        small_cube_material,
+    )));
+
+    // let plane_material = Rc::new(Lambertian::new(Color::new(0.2, 0.3, 0.4)));
+    // world.add(Box::new(Plane::new_xy(
+    //     0.5,                        
+    //     plane_material,
+    // )));
+
+
+    // Vertical plane - positioned behind the cube (negative Z)
+    // let plane_material = Rc::new(Lambertian::new(Color::new(0.2, 0.3, 0.4))); // dark blue
+    // world.add(Box::new(Plane::new_xy(
+    //     -3.0, // Z position
+    //     plane_material,
+    // )));
+
+    world
+}
+
+fn cylinder_scene() -> HittableList {
+    let mut world = HittableList::new();
+
+    // Ground
     let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
     world.add(Box::new(Sphere::new(
         Point3::new(0.0, -100.0, 0.0),
@@ -131,12 +178,51 @@ fn cube_scene() -> HittableList {
         ground_material,
     )));
 
-    // Main cube - FIXED SIZE!
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.7, 0.3, 0.3)));
-    world.add(Box::new(Cube::new_centered(
-        Point3::new(0.0, 0.5, 0.0),  // Center position
-        1.0,                         // Size: 1x1x1
-        cube_material,
+    // Main cylinder
+    let cylinder_material = Rc::new(Metal::new(Color::new(0.6, 0.8, 0.3), 0.1)); // green metal
+    world.add(Box::new(Cylinder::new_centered(
+        Point3::new(0.0, 0.0, 0.0),
+        0.8,
+        2.0,
+        cylinder_material,
+    )));
+
+    // Small cylinder
+    let small_cylinder_material = Rc::new(Lambertian::new(Color::new(0.8, 0.4, 0.2))); // green metal
+    world.add(Box::new(Cylinder::new_centered(
+        Point3::new(-3.0, 0.0, 1.0),
+        0.4,
+        1.5,
+        small_cylinder_material,
+    )));
+
+    world
+}
+
+fn plane_scene() -> HittableList {
+    let mut world = HittableList::new();
+
+    // Ground
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, -100.0, 0.0),
+        100.0,
+        ground_material,
+    )));
+
+    // Vertical plane (wall) - positioned in front of camera view
+    let plane_material = Rc::new(Metal::new(Color::new(0.6, 0.8, 0.3), 0.1)); // Green metal
+    world.add(Box::new(Plane::new_xy(
+        -2.0, // Z position - in front of camera view
+        plane_material,
+    )));
+
+    // Add a sphere for reference/scale
+    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3))); // Red diffuse
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, 0.5, 0.0),
+        0.5,
+        sphere_material,
     )));
 
     world
@@ -148,23 +234,25 @@ fn main() {
     const ASPECT_RATIO: f64 = 3.0 / 2.0;
     const IMAGE_WIDTH: i32 = 400;
     const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
-    const SAMPLES_PER_PIXEL: i32 = 500;
-    const MAX_DEPTH: i32 = 50;
+    const SAMPLES_PER_PIXEL: i32 = 128;
+    const MAX_DEPTH: i32 = 25;
 
     // World
 
     //let world = random_scene();
-    let world = cube_scene();
+    let world = plane_scene();
 
     // Camera
-    let lookfrom = Point3::new(6.0, 4.0, 6.0);
+    let lookfrom = Point3::new(6.0, 4.0, 6.0); // front
     let lookat = Point3::new(0.0, 0.0, 0.0); // origin
+    // let lookfrom = Point3::new(4.0, 3.0, 4.0);  // Good angle to see both cylinders
+    // let lookat = Point3::new(0.0, 1.0, 0.0);    // Look at cylinder middle
     let vup = Point3::new(0.0, 1.0, 0.0);
     let dist_to_focus = 10.0;
     let aperture = 0.1;
 
     let cam = Camera::new(
-         lookfrom,
+        lookfrom,
         lookat,
         vup,
         30.0,
