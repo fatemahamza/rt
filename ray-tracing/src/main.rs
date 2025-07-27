@@ -7,6 +7,7 @@ mod hittable_list;
 mod sphere;
 mod camera;
 mod material;
+mod cube;
 
 use std::io;
 use std::rc::Rc;
@@ -19,6 +20,7 @@ use hittable_list::HittableList;
 use sphere::Sphere;
 use ray::Ray;
 use vec3::{Point3, Vec3};
+use cube::Cube;
 
 fn hit_sphere(center: Point3, radius: f64, r: &Ray) -> f64 {
     let oc = r.origin() - center;
@@ -118,22 +120,45 @@ fn random_scene() -> HittableList {
     world
 }
 
+fn cube_scene() -> HittableList {
+    let mut world = HittableList::new();
+
+    // Ground (same as before)
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, -100.0, 0.0),
+        100.0,
+        ground_material,
+    )));
+
+    // Main cube - FIXED SIZE!
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.7, 0.3, 0.3)));
+    world.add(Box::new(Cube::new_centered(
+        Point3::new(0.0, 0.5, 0.0),  // Center position
+        1.0,                         // Size: 1x1x1
+        cube_material,
+    )));
+
+    world
+}
+
 fn main() {
 
     // Image
     const ASPECT_RATIO: f64 = 3.0 / 2.0;
-    const IMAGE_WIDTH: i32 = 1200;
+    const IMAGE_WIDTH: i32 = 400;
     const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
     const SAMPLES_PER_PIXEL: i32 = 500;
     const MAX_DEPTH: i32 = 50;
 
     // World
 
-    let world = random_scene();
+    //let world = random_scene();
+    let world = cube_scene();
 
     // Camera
-    let lookfrom = Point3::new(13.0, 2.0, 3.0);
-    let lookat = Point3::new(0.0, 0.0, 0.0);
+    let lookfrom = Point3::new(6.0, 4.0, 6.0);
+    let lookat = Point3::new(0.0, 0.0, 0.0); // origin
     let vup = Point3::new(0.0, 1.0, 0.0);
     let dist_to_focus = 10.0;
     let aperture = 0.1;
@@ -142,7 +167,7 @@ fn main() {
          lookfrom,
         lookat,
         vup,
-        20.0,
+        30.0,
         ASPECT_RATIO,
         aperture,
         dist_to_focus,
