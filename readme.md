@@ -144,12 +144,6 @@ let lookfrom = Point3::new(10.0, 2.0, 0.0);
 let lookat = Point3::new(0.0, 0.0, 0.0);
 ```
 
-#### Top-Down View
-```rust
-let lookfrom = Point3::new(0.0, 10.0, 0.0);
-let lookat = Point3::new(0.0, 0.0, 0.0);
-```
-
 #### Angled View
 ```rust
 let lookfrom = Point3::new(5.0, 3.0, 5.0);
