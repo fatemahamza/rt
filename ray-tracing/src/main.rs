@@ -203,7 +203,7 @@ fn plane_scene() -> HittableList {
     let mut world = HittableList::new();
 
     // Ground
-    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.2, 0.2, 0.2)));
     world.add(Box::new(Sphere::new(
         Point3::new(0.0, -100.0, 0.0),
         100.0,
@@ -211,18 +211,79 @@ fn plane_scene() -> HittableList {
     )));
 
     // Vertical plane (wall) - positioned in front of camera view
-    let plane_material = Rc::new(Metal::new(Color::new(0.6, 0.8, 0.3), 0.1)); // Green metal
+    let plane_material = Rc::new(Metal::new(Color::new(0.2, 0.3, 0.1), 0.1)); // Green metal
     world.add(Box::new(Plane::new_xy(
         -2.0, // Z position - in front of camera view
         plane_material,
     )));
 
-    // Add a sphere for reference/scale
-    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3))); // Red diffuse
+    // Add a Cube
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.2, 0.1, 0.1))); // dark red
+    world.add(Box::new(Cube::new_centered(
+        Point3::new(0.0, 0.5, 0.0),  // Center position
+        1.0,                         // Size: 1x1x1
+        cube_material,
+    )));
+
+    let small_cube_material = Rc::new(Lambertian::new(Color::new(0.1, 0.3, 0.1)));
+    world.add(Box::new(Cube::new_centered(
+        Point3::new(-2.0, 0.25, 1.0),  // Offset position
+        0.5,                           // 0.5x0.5x0.5 cube
+        small_cube_material,
+    )));
+
+    world
+}
+
+fn all_objects_scene() -> HittableList {
+    let mut world = HittableList::new();
+
+    // Ground
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
     world.add(Box::new(Sphere::new(
-        Point3::new(0.0, 0.5, 0.0),
-        0.5,
+        Point3::new(0.0, -100.0, 0.0),
+        100.0,
+        ground_material,
+    )));
+
+    // Ground
+    let sphere_material = Rc::new(Dielactric::new(1.5));
+    world.add(Box::new(Sphere::new(
+        Point3::new(-2.0, 0.5, 0.0), // left side
+        100.0,
         sphere_material,
+    )));
+
+    // Sphere
+    let sphere2_material = Rc::new(Metal::new(Color::new(0.8, 0.6, 0.2), 0.0)); // Golden metal
+    world.add(Box::new(Sphere::new(
+        Point3::new(-2.0, 0.8, 0.5),  // Far left, slightly forward
+        0.8,
+        sphere2_material,
+    )));
+
+    // Cube
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.7, 0.3, 0.3)));
+    world.add(Box::new(Cube::new_centered(
+        Point3::new(0.0, 0.5, 0.0),
+        1.0,
+        cube_material
+    )));
+
+    // 3. Cylinder - Green metal
+    let cylinder_material = Rc::new(Metal::new(Color::new(0.6, 0.8, 0.3), 0.1)); // Green metal
+    world.add(Box::new(Cylinder::new_centered(
+        Point3::new(2.5, 0.0, 0.0),   // Right side
+        0.4,                          // Radius
+        1.5,                          // Height
+        cylinder_material,
+    )));
+
+    // 4. Plane (flat sheet) - Blue metal backdrop
+    let plane_material = Rc::new(Metal::new(Color::new(0.4, 0.6, 0.8), 0.2)); // Blue metal
+    world.add(Box::new(Plane::new_xy(
+        -3.0, // Z position - behind all objects
+        plane_material,
     )));
 
     world
@@ -240,10 +301,12 @@ fn main() {
     // World
 
     //let world = random_scene();
-    let world = plane_scene();
+    let world = all_objects_scene();
 
     // Camera
-    let lookfrom = Point3::new(6.0, 4.0, 6.0); // front
+    let lookfrom = Point3::new(-6.0, 4.0, 6.0); // front
+    //let lookfrom = Point3::new(0.0, 0.0, 10.0); // front
+    //let lookfrom = Point3::new(6.0, 4.0, 6.0); // front
     let lookat = Point3::new(0.0, 0.0, 0.0); // origin
     // let lookfrom = Point3::new(4.0, 3.0, 4.0);  // Good angle to see both cylinders
     // let lookat = Point3::new(0.0, 1.0, 0.0);    // Look at cylinder middle
