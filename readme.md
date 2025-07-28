@@ -10,8 +10,6 @@ A physically-based ray tracer implemented in Rust, capable of rendering realisti
 - **Modular Scene System**: Pre-built scenes and easy scene creation
 - **Configurable Camera**: Adjustable position, field of view, and depth of field
 
-## Quick Start
-
 1. **Build and run:**
    ```bash
    cargo run > output.ppm
@@ -19,7 +17,6 @@ A physically-based ray tracer implemented in Rust, capable of rendering realisti
 
 2. **View the output:**
    - Open `output.ppm` in an image viewer that supports PPM format
-   - Or convert to PNG: `convert output.ppm output.png` (requires ImageMagick)
 
 ## Creating Objects
 
